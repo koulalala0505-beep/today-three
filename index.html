@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今日の3つだけ</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --card: #ffffff;
+    --ink: #2b2925;
+    --sub: #8a8478;
+    --accent: #d97757;
+    --accent-soft: #f4e4dc;
+    --line: #ece7de;
+    --done: #b7b09f;
+    --shadow: 0 8px 24px rgba(60, 50, 30, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1a17;
+      --card: #26241f;
+      --ink: #ece7de;
+      --sub: #9a9384;
+      --accent: #e2926b;
+      --accent-soft: #3a2c22;
+      --line: #38352d;
+      --done: #6b6558;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Segoe UI", system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 32px 28px;
+  }
+  .date {
+    font-size: 13px;
+    color: var(--sub);
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  h1 {
+    font-size: 22px;
+    margin: 0 0 4px;
+    font-weight: 700;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: var(--sub);
+    margin-bottom: 24px;
+  }
+  .slots {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .slot {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--bg);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .slot.filled { border-color: var(--line); }
+  .slot.done {
+    background: var(--accent-soft);
+  }
+  .checkbox {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    border: 2px solid var(--line);
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--card);
+    transition: all 0.15s;
+  }
+  .checkbox:hover { border-color: var(--accent); }
+  .slot.done .checkbox {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .checkbox svg {
+    width: 12px;
+    height: 12px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .slot.done .checkbox svg { opacity: 1; }
+  .slot-text {
+    flex: 1;
+    font-size: 15px;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+  .slot.done .slot-text {
+    color: var(--done);
+    text-decoration: line-through;
+  }
+  .slot.empty .slot-text {
+    color: var(--sub);
+    font-style: italic;
+  }
+  .remove-btn {
+    border: none;
+    background: none;
+    color: var(--sub);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+    line-height: 1;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .slot:hover .remove-btn { opacity: 1; }
+  .remove-btn:hover { color: var(--accent); }
+  form {
+    display: flex;
+    gap: 8px;
+  }
+  input[type="text"] {
+    flex: 1;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus { border-color: var(--accent); }
+  input[type="text"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  button.add {
+    padding: 12px 18px;
+    border-radius: 12px;
+    border: none;
+    background: var(--accent);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  button.add:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .message {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--accent);
+    min-height: 18px;
+    text-align: center;
+    transition: opacity 0.3s;
+  }
+  .footer {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--sub);
+  }
+  .reset-link {
+    color: var(--sub);
+    text-decoration: underline;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-size: 12px;
+  }
+  .celebrate {
+    text-align: center;
+    font-size: 14px;
+    color: var(--accent);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="date" id="date"></div>
+    <h1>今日の3つだけ</h1>
+    <div class="subtitle">本当に大事なことを、3つだけ選ぶ。</div>
+
+    <div class="slots" id="slots"></div>
+
+    <form id="form">
+      <input type="text" id="input" placeholder="今日やることを入力…" maxlength="80" autocomplete="off">
+      <button type="submit" class="add">追加</button>
+    </form>
+
+    <div class="message" id="message"></div>
+    <div class="celebrate" id="celebrate" style="display:none;">今日の3つ、達成! お疲れさま。</div>
+
+    <div class="footer">
+      <button class="reset-link" id="reset">今日のリストをリセット</button>
+    </div>
+  </div>
+
+<script>
+  const MAX = 3;
+  const todayKey = () => {
+    const d = new Date();
+    return `today-three:${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+  };
+
+  const dateEl = document.getElementById('date');
+  const slotsEl = document.getElementById('slots');
+  const formEl = document.getElementById('form');
+  const inputEl = document.getElementById('input');
+  const messageEl = document.getElementById('message');
+  const celebrateEl = document.getElementById('celebrate');
+  const resetBtn = document.getElementById('reset');
+
+  const weekdays = ['日','月','火','水','木','金','土'];
+  const now = new Date();
+  dateEl.textContent = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 (${weekdays[now.getDay()]})`;
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(todayKey());
+      return raw ? JSON.parse(raw) : [];
+    } catch { return []; }
+  }
+  function save(tasks) {
+    try {
+      localStorage.setItem(todayKey(), JSON.stringify(tasks));
+    } catch {}
+  }
+
+  let tasks = load();
+
+  function showMessage(text) {
+    messageEl.textContent = text;
+    if (text) setTimeout(() => { if (messageEl.textContent === text) messageEl.textContent = ''; }, 2500);
+  }
+
+  function render() {
+    slotsEl.innerHTML = '';
+    for (let i = 0; i < MAX; i++) {
+      const task = tasks[i];
+      const slot = document.createElement('div');
+      slot.className = 'slot ' + (task ? (task.done ? 'done filled' : 'filled') : 'empty');
+
+      if (task) {
+        const checkbox = document.createElement('div');
+        checkbox.className = 'checkbox';
+        checkbox.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+        checkbox.onclick = () => {
+          tasks[i].done = !tasks[i].done;
+          save(tasks);
+          render();
+        };
+        const text = document.createElement('div');
+        text.className = 'slot-text';
+        text.textContent = task.text;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'remove-btn';
+        removeBtn.textContent = '✕';
+        removeBtn.onclick = () => {
+          tasks.splice(i, 1);
+          save(tasks);
+          render();
+        };
+
+        slot.appendChild(checkbox);
+        slot.appendChild(text);
+        slot.appendChild(removeBtn);
+      } else {
+        const text = document.createElement('div');
+        text.className = 'slot-text';
+        text.textContent = `${i + 1}つ目はまだ空いています`;
+        slot.appendChild(text);
+      }
+      slotsEl.appendChild(slot);
+    }
+
+    const full = tasks.length >= MAX;
+    inputEl.disabled = full;
+    inputEl.placeholder = full ? '今日はもう3つ選びました' : '今日やることを入力…';
+
+    const allDone = tasks.length === MAX && tasks.every(t => t.done);
+    celebrateEl.style.display = allDone ? 'block' : 'none';
+  }
+
+  formEl.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const value = inputEl.value.trim();
+    if (!value) return;
+    if (tasks.length >= MAX) {
+      showMessage('今日はもう3つ選びました。本当に大事なことだけに集中しましょう。');
+      return;
+    }
+    tasks.push({ text: value, done: false });
+    save(tasks);
+    inputEl.value = '';
+    render();
+  });
+
+  resetBtn.addEventListener('click', () => {
+    if (confirm('今日のリストをリセットしますか?')) {
+      tasks = [];
+      save(tasks);
+      render();
+    }
+  });
+
+  render();
+</script>
+</body>
+</html>
