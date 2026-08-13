@@ -272,11 +272,22 @@
       if (task) {
         const checkbox = document.createElement('div');
         checkbox.className = 'checkbox';
+        checkbox.setAttribute('role', 'checkbox');
+        checkbox.setAttribute('tabindex', '0');
+        checkbox.setAttribute('aria-checked', String(!!task.done));
+        checkbox.setAttribute('aria-label', task.text);
         checkbox.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-        checkbox.onclick = () => {
+        const toggle = () => {
           tasks[i].done = !tasks[i].done;
           save(tasks);
           render();
+        };
+        checkbox.onclick = toggle;
+        checkbox.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggle();
+          }
         };
         const text = document.createElement('div');
         text.className = 'slot-text';
